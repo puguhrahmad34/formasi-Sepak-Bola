@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI - Formasi & Posisi Sepak Bola</title>
+    <!-- Tailwind CSS for modern utility styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Three.js Library for 3D Simulation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Three.js OrbitControls for Camera Interaction -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Tone.js for Web Audio Synthesis (No external file dependencies) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f4f8;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Left/Right Panels Layout */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+                overflow-y: auto;
+            }
+            .content-panel, .visual-panel {
+                width: 100% !important;
+                height: auto !important;
+            }
+            .visual-panel {
+                height: 500px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-900 to-indigo-800 text-white p-4 md:p-6 text-center shadow-lg shrink-0">
+        <h1 class="text-xl md:text-2xl font-bold flex items-center justify-center gap-2">
+            ⚽ Media Pembelajaran: Formasi & Posisi Pemain Sepak Bola 3D
+        </h1>
+        <p class="text-xs md:text-sm text-blue-200 mt-1">Fase F / Kelas XII | Penyusun: Puguh Rahmad S, P.d. SMAN 1 Kartasura</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-indigo-900 flex justify-center shrink-0 shadow-md">
+        <button id="btn-tujuan" class="tab-btn px-6 py-3 text-white font-semibold transition-all border-b-4 border-transparent hover:bg-indigo-850 active-tab" onclick="openTab('tujuan')">
+            🎯 Tujuan
+        </button>
+        <button id="btn-materi" class="tab-btn px-6 py-3 text-white/80 font-semibold transition-all border-b-4 border-transparent hover:bg-indigo-850" onclick="openTab('materi')">
+            📖 Materi
+        </button>
+        <button id="btn-simulasi" class="tab-btn px-6 py-3 text-white/80 font-semibold transition-all border-b-4 border-transparent hover:bg-indigo-850" onclick="openTab('simulasi')">
+            🎮 Taktik Interaktif
+        </button>
+        <button id="btn-evaluasi" class="tab-btn px-6 py-3 text-white/80 font-semibold transition-all border-b-4 border-transparent hover:bg-indigo-850" onclick="openTab('evaluasi')">
+            📝 Evaluasi
+        </button>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container flex flex-1 overflow-hidden">
+        
+        <!-- PANEL KIRI: Konten Teks -->
+        <div class="content-panel w-full md:w-[55%] p-6 overflow-y-auto bg-white flex flex-col justify-between">
+            <div>
+                <!-- Tab Tujuan -->
+                <div id="tujuan" class="tab-content block">
+                    <h2 class="text-2xl font-bold text-blue-900 mb-4 border-b-2 border-blue-500 pb-2">🎯 Tujuan Pembelajaran</h2>
+                    <p class="mb-4 text-gray-700 leading-relaxed">Setelah mempelajari modul interaktif ini, peserta didik diharapkan mampu:</p>
+                    <ul class="space-y-3 mb-6">
+                        <li class="flex items-start gap-3 text-gray-700">
+                            <span class="bg-blue-100 text-blue-800 rounded-full p-1 mt-1 text-xs font-bold">1</span>
+                            <span>Mengidentifikasi berbagai macam posisi pemain dalam permainan sepak bola secara tepat.</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-gray-700">
+                            <span class="bg-blue-100 text-blue-800 rounded-full p-1 mt-1 text-xs font-bold">2</span>
+                            <span>Mendeskripsikan fungsi, peran, dan area kerja setiap posisi serta formasi dasar dengan bahasa Indonesia yang logis dan benar.</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-gray-700">
+                            <span class="bg-blue-100 text-blue-800 rounded-full p-1 mt-1 text-xs font-bold">3</span>
+                            <span>Menganalisis penempatan posisi pemain berdasarkan strategi formasi taktis tim yang digunakan.</span>
+                        </li>
+                    </ul>
+                    <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-md">
+                        <p class="text-sm text-blue-800 italic">
+                            💡 <strong>Petunjuk Belajar:</strong> Perhatikan modul simulasi visual di sebelah kanan (atau klik tab <strong>Taktik Interaktif</strong>) untuk memvisualisasikan teori formasi secara langsung. Klik tombol formasi untuk merubah pola pemain!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tab Materi -->
+                <div id="materi" class="tab-content hidden">
+                    <h2 class="text-2xl font-bold text-blue-900 mb-4 border-b-2 border-blue-500 pb-2">📖 Uraian Materi</h2>
+                    
+                    <div class="space-y-4 text-gray-700">
+                        <p class="font-semibold text-lg text-indigo-900">Pembagian Posisi Pemain (Player Positions):</p>
+                        
+                        <div class="grid grid-cols-1 gap-3">
+                            <div class="p-3 bg-gray-50 rounded-lg border-l-4 border-yellow-500">
+                                <span class="font-bold text-yellow-700">Goalkeeper (Kiper):</span> Pemain pertahanan terakhir yang berhak menyentuh bola dengan tangan di area penalti sendiri. Tugas utama: mencegah gol.
+                            </div>
+                            <div class="p-3 bg-gray-50 rounded-lg border-l-4 border-blue-500">
+                                <span class="font-bold text-blue-700">Defender (Bek/Pemain Belakang):</span> Bertugas memotong serangan lawan dan melindungi kiper. Terbagi menjadi <em>Center-back</em> (bek tengah) dan <em>Full-back / Wing-back</em> (bek sayap).
+                            </div>
+                            <div class="p-3 bg-gray-50 rounded-lg border-l-4 border-green-500">
+                                <span class="font-bold text-green-700">Midfielder (Gelandang):</span> Jantung permainan. Menghubungkan lini pertahanan dan penyerangan. Terbagi menjadi <em>Defensive Midfielder</em> (gelandang bertahan), <em>Central Midfielder</em> (gelandang tengah), dan <em>Playmaker/Attacking Midfielder</em> (gelandang serang).
+                            </div>
+                            <div class="p-3 bg-gray-50 rounded-lg border-l-4 border-red-500">
+                                <span class="font-bold text-red-700">Forward/Striker (Penyerang):</span> Berada di lini depan dengan fokus utama mencetak gol dan merusak konsentrasi pertahanan lawan.
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <p class="font-bold text-indigo-900 mb-2">Memahami Sebuah Formasi (Contoh: Formasi 4-3-3)</p>
+                            <p class="bg-indigo-50 p-3 rounded-lg border border-indigo-100 text-sm italic">
+                                "Formasi ditulis dari belakang ke depan (tidak menghitung penjaga gawang). Formasi 4-3-3 menempatkan 4 pemain bertahan (bek), 3 pemain tengah (gelandang), dan 3 pemain depan (penyerang). Formasi ini sangat populer untuk strategi bermain menyerang yang seimbang dan melebar."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Simulasi Detail / Embed Controller -->
+                <div id="simulasi" class="tab-content hidden">
+                    <h2 class="text-2xl font-bold text-blue-900 mb-4 border-b-2 border-blue-500 pb-2">🎮 Kontrol Taktik & Integrasi</h2>
+                    <p class="text-gray-700 mb-4">Ubah penataan formasi di bawah ini untuk mengamati perubahan taktis secara instan pada papan simulasi:</p>
+                    
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <button onclick="changeFormation('4-3-3')" class="p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-bold transition">Formasi 4-3-3 (Menyerang)</button>
+                        <button onclick="changeFormation('4-4-2')" class="p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-bold transition">Formasi 4-4-2 (Klasik/Seimbang)</button>
+                        <button onclick="changeFormation('3-5-2')" class="p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-bold transition">Formasi 3-5-2 (Dominasi Tengah)</button>
+                        <button onclick="changeFormation('4-2-3-1')" class="p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-bold transition">Formasi 4-2-3-1 (Modern Taktis)</button>
+                    </div>
+
+                    <div class="border-t pt-4">
+                        <h3 class="font-bold text-gray-800 mb-2">🔗 Integrasi Proyek 3D Assemblr Studio</h3>
+                        <p class="text-sm text-gray-600 mb-3">Ingin menampilkan kreasi 3D khusus dari Assemblr milik Anda? Tempel link share / embed iframe dari Assemblr di bawah ini!</p>
+                        <div class="flex gap-2">
+                            <input id="assemblr-url" type="text" placeholder="https://player.assemblrworld.com/..." class="border p-2 rounded flex-1 text-sm">
+                            <button onclick="embedAssemblr()" class="bg-green-600 text-white px-4 py-2 rounded text-sm hover:bg-green-700 font-bold">Terapkan 3D Assemblr</button>
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-1">Contoh link: https://player.assemblrworld.com/project-id-anda</p>
+                    </div>
+                </div>
+
+                <!-- Tab Evaluasi -->
+                <div id="evaluasi" class="tab-content hidden">
+                    <h2 class="text-2xl font-bold text-blue-900 mb-4 border-b-2 border-blue-500 pb-2">📝 Evaluasi Mandiri</h2>
+                    
+                    <form id="quizForm" onsubmit="event.preventDefault();" class="space-y-6">
+                        <!-- Soal 1 -->
+                        <div class="quiz-card bg-gray-50 border border-gray-200 rounded-lg p-4" data-answer="D">
+                            <p class="font-semibold text-gray-800 mb-3">1. Pemain yang memiliki hak khusus untuk memegang bola menggunakan tangan di dalam kotak penalti sendiri disebut...</p>
+                            <div class="options-group flex flex-col gap-2">
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q1" value="A" class="h-4 w-4 text-blue-600"> A. Defender
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q1" value="B" class="h-4 w-4 text-blue-600"> B. Midfielder
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q1" value="C" class="h-4 w-4 text-blue-600"> C. Striker
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q1" value="D" class="h-4 w-4 text-blue-600"> D. Goalkeeper
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q1" value="E" class="h-4 w-4 text-blue-600"> E. Referee
+                                </label>
+                            </div>
+                            <div class="feedback mt-3 p-3 rounded text-sm font-bold hidden"></div>
+                        </div>
+
+                        <!-- Soal 2 -->
+                        <div class="quiz-card bg-gray-50 border border-gray-200 rounded-lg p-4" data-answer="C">
+                            <p class="font-semibold text-gray-800 mb-3">2. Dalam formasi standar 4-4-2, berapakah jumlah pemain yang diplot secara khusus sebagai pemain tengah (gelandang)?</p>
+                            <div class="options-group flex flex-col gap-2">
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q2" value="A" class="h-4 w-4 text-blue-600"> A. 2 pemain
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q2" value="B" class="h-4 w-4 text-blue-600"> B. 3 pemain
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q2" value="C" class="h-4 w-4 text-blue-600"> C. 4 pemain
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q2" value="D" class="h-4 w-4 text-blue-600"> D. 5 pemain
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q2" value="E" class="h-4 w-4 text-blue-600"> E. 1 pemain
+                                </label>
+                            </div>
+                            <div class="feedback mt-3 p-3 rounded text-sm font-bold hidden"></div>
+                        </div>
+
+                        <!-- Soal 3 -->
+                        <div class="quiz-card bg-gray-50 border border-gray-200 rounded-lg p-4" data-answer="B">
+                            <p class="font-semibold text-gray-800 mb-3">3. "Ia bertugas memotong umpan lambung lawan di depan kotak penalti dan langsung mengoper bola ke sayap kanan untuk memulai serangan balik." Berdasarkan tugasnya, posisi apakah pemain tersebut?</p>
+                            <div class="options-group flex flex-col gap-2">
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q3" value="A" class="h-4 w-4 text-blue-600"> A. Striker
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q3" value="B" class="h-4 w-4 text-blue-600"> B. Midfielder / Gelandang
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q3" value="C" class="h-4 w-4 text-blue-600"> C. Goalkeeper
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q3" value="D" class="h-4 w-4 text-blue-600"> D. Winger / Penyerang Sayap
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q3" value="E" class="h-4 w-4 text-blue-600"> E. Center-forward
+                                </label>
+                            </div>
+                            <div class="feedback mt-3 p-3 rounded text-sm font-bold hidden"></div>
+                        </div>
+
+                        <!-- Soal 4 -->
+                        <div class="quiz-card bg-gray-50 border border-gray-200 rounded-lg p-4" data-answer="B">
+                            <p class="font-semibold text-gray-800 mb-3">4. Manakah di bawah ini yang BUKAN merupakan posisi atau peran pemain di lini pertahanan (Defender)?</p>
+                            <div class="options-group flex flex-col gap-2">
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q4" value="A" class="h-4 w-4 text-blue-600"> A. Center-back
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q4" value="B" class="h-4 w-4 text-blue-600"> B. Playmaker
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q4" value="C" class="h-4 w-4 text-blue-600"> C. Left-back
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q4" value="D" class="h-4 w-4 text-blue-600"> D. Right-back
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q4" value="E" class="h-4 w-4 text-blue-600"> E. Sweeper
+                                </label>
+                            </div>
+                            <div class="feedback mt-3 p-3 rounded text-sm font-bold hidden"></div>
+                        </div>
+
+                        <!-- Soal 5 -->
+                        <div class="quiz-card bg-gray-50 border border-gray-200 rounded-lg p-4" data-answer="E">
+                            <p class="font-semibold text-gray-800 mb-3">5. Jika sebuah tim menggunakan formasi strategi 4-3-3, maka angka terakhir '3' tersebut merepresentasikan jumlah pemain pada posisi...</p>
+                            <div class="options-group flex flex-col gap-2">
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q5" value="A" class="h-4 w-4 text-blue-600"> A. Gelandang bertahan
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q5" value="B" class="h-4 w-4 text-blue-600"> B. Pemain bertahan (Bek)
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q5" value="C" class="h-4 w-4 text-blue-600"> C. Penjaga gawang
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q5" value="D" class="h-4 w-4 text-blue-600"> D. Pemain cadangan
+                                </label>
+                                <label class="option-lbl flex items-center gap-3 p-3 bg-white border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition">
+                                    <input type="radio" name="q5" value="E" class="h-4 w-4 text-blue-600"> E. Penyerang (Forward/Striker)
+                                </label>
+                            </div>
+                            <div class="feedback mt-3 p-3 rounded text-sm font-bold hidden"></div>
+                        </div>
+
+                        <button type="button" onclick="cekJawaban()" class="w-full bg-green-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-green-700 transition">
+                            Kirim & Periksa Jawaban
+                        </button>
+                    </form>
+
+                    <!-- Custom Score Result Modal Display -->
+                    <div id="resultModal" class="hidden mt-6 p-6 bg-blue-50 border border-blue-200 rounded-lg text-center animate-fade-in">
+                        <h3 class="text-xl font-bold text-blue-900">Hasil Evaluasi Anda</h3>
+                        <p id="scoreDisplay" class="text-4xl font-extrabold text-blue-600 my-4">Skor: 0%</p>
+                        <p id="resultFeedback" class="text-gray-700"></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- PANEL KANAN: Papan Visual / Taktik Interaktif 3D -->
+        <div class="visual-panel w-full md:w-[45%] bg-slate-900 flex flex-col justify-between p-4 relative border-l-4 border-slate-700">
+            
+            <!-- Simulasi Atas/Informasi Lapangan -->
+            <div class="w-full text-center text-white mb-2 z-10 flex flex-col items-center gap-1">
+                <span id="current-form-lbl" class="bg-indigo-600 text-xs font-bold uppercase px-3 py-1 rounded-full shadow-md">
+                    Formasi: 4-3-3 (Menyerang)
+                </span>
+                <p class="text-[11px] text-gray-300">Gunakan mouse/sentuhan untuk memutar/memperbesar lapangan 3D!</p>
+            </div>
+
+            <!-- Lapangan Utama -->
+            <div class="w-full flex-1 flex justify-center items-center relative rounded-lg overflow-hidden border border-slate-700 shadow-inner" id="field-viewport" style="min-height: 250px;">
+                
+                <!-- IFRAME ASSEMBLR (Aktif bila di-input oleh user, defaultnya adalah simulasi Three.js) -->
+                <div id="assemblr-iframe-wrap" class="hidden absolute inset-0 w-full h-full bg-slate-800 z-30 rounded-lg overflow-hidden">
+                    <iframe id="assemblr-frame" src="" class="w-full h-full border-0"></iframe>
+                    <button onclick="closeAssemblr()" class="absolute top-2 right-2 bg-red-600 text-white text-xs px-2 py-1 rounded shadow hover:bg-red-700 z-40 flex items-center gap-1">
+                        <i data-lucide="x" class="w-3 h-3"></i> Kembali ke Taktik 3D
+                    </button>
+                </div>
+
+                <!-- Lapangan Taktik 3D Interaktif (Three.js Container) -->
+                <div id="canvas3d-container" class="w-full h-full absolute inset-0 cursor-grab active:cursor-grabbing"></div>
+
+                <!-- Floating 3D Control Menu (Repositioned to top-right to prevent covering the field) -->
+                <div class="absolute top-4 right-4 z-20 flex flex-col gap-1.5 bg-slate-900/95 p-2.5 rounded-xl border border-slate-700 shadow-2xl transition">
+                    <p class="text-[9px] text-yellow-400 font-bold uppercase tracking-wider mb-1 text-center flex items-center justify-center gap-1">
+                        <i data-lucide="sliders" class="w-3 h-3"></i> Taktik
+                    </p>
+                    <div class="flex flex-col gap-1 w-20">
+                        <button onclick="changeFormation('4-3-3')" id="btn3d-4-3-3" class="btn3d text-[10px] py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition">
+                            4-3-3
+                        </button>
+                        <button onclick="changeFormation('4-4-2')" id="btn3d-4-4-2" class="btn3d text-[10px] py-1 bg-slate-800 hover:bg-indigo-700 text-white/90 font-semibold rounded-lg transition">
+                            4-4-2
+                        </button>
+                        <button onclick="changeFormation('3-5-2')" id="btn3d-3-5-2" class="btn3d text-[10px] py-1 bg-slate-800 hover:bg-indigo-700 text-white/90 font-semibold rounded-lg transition">
+                            3-5-2
+                        </button>
+                        <button onclick="changeFormation('4-2-3-1')" id="btn3d-4-2-3-1" class="btn3d text-[10px] py-1 bg-slate-800 hover:bg-indigo-700 text-white/90 font-semibold rounded-lg transition">
+                            4-2-3-1
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Info Detail Pemain (Popup bawah dinamis) -->
+            <div id="info-box" class="w-full bg-slate-800/95 border border-indigo-500/30 p-3 rounded-lg text-white mt-2 min-h-[90px] flex flex-col justify-center shadow-lg z-10">
+                <p id="info-title" class="font-bold text-yellow-400 text-sm flex items-center gap-1">
+                    <i data-lucide="info" class="w-4 h-4"></i> Pilih Pemain di Lapangan
+                </p>
+                <p id="info-desc" class="text-xs text-gray-300 mt-1 leading-relaxed">
+                    Klik atau sentuh salah satu figur pemain 3D di atas untuk melihat penamaan posisi, fungsi khusus, serta tanggung jawab taktisnya di lapangan.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Logika Interaktif & Three.js -->
+    <script>
+        // Database koordinat taktis formasi & deskripsi posisi (Sumbu X & Z di dalam 3D World)
+        const formations = {
+            '4-3-3': [
+                { id: 'GK', label: 'GK', name: 'Goalkeeper (Penjaga Gawang)', desc: 'Menjaga gawang agar tidak kebobolan, berhak memegang bola dengan tangan di area penalti.', x: 0, z: 12.5, color: 0xeab308 },
+                { id: 'LB', label: 'LB', name: 'Left Back (Bek Kiri)', desc: 'Menghalau serangan sayap kanan lawan dan ikut membantu membangun serangan dari tepi kiri.', x: -7, z: 7.5, color: 0x2563eb },
+                { id: 'LCB', label: 'CB', name: 'Left Center Back (Bek Tengah Kiri)', desc: 'Menjaga area tengah pertahanan, memotong umpan silang, dan menjaga striker lawan.', x: -2.5, z: 8.5, color: 0x2563eb },
+                { id: 'RCB', label: 'CB', name: 'Right Center Back (Bek Tengah Kanan)', desc: 'Pasangan bek tengah yang menyapu serangan di poros tengah gawang.', x: 2.5, z: 8.5, color: 0x2563eb },
+                { id: 'RB', label: 'RB', name: 'Right Back (Bek Kanan)', desc: 'Menghalau sayap kiri lawan dan membantu overlap di garis tepi kanan lapangan.', x: 7, z: 7.5, color: 0x2563eb },
+                { id: 'DM', label: 'DM', name: 'Defensive Midfielder (Gelandang Bertahan)', desc: 'Lapis pertama pertahanan di depan bek tengah. Memutus serangan lawan sebelum menyentuh kotak penalti.', x: 0, z: 3, color: 0x059669 },
+                { id: 'LCM', label: 'CM', name: 'Left Central Midfielder (Gelandang Kiri)', desc: 'Mengontrol penguasaan bola di area tengah kiri, menyuplai bola ke depan.', x: -4, z: 0, color: 0x059669 },
+                { id: 'RCM', label: 'CM', name: 'Right Central Midfielder (Gelandang Kanan)', desc: 'Mengatur tempo permainan di lini tengah sebelah kanan.', x: 4, z: 0, color: 0x059669 },
+                { id: 'LW', label: 'LW', name: 'Left Winger (Penyerang Sayap Kiri)', desc: 'Menyerang dari rusuk kiri, mengandalkan kecepatan untuk menusuk atau melepaskan crossing.', x: -7, z: -8, color: 0xe11d48 },
+                { id: 'RW', label: 'RW', name: 'Right Winger (Penyerang Sayap Kanan)', desc: 'Pemain sayap kanan yang bertugas mengirimkan umpan silang atau memotong ke dalam kotak penalti.', x: 7, z: -8, color: 0xe11d48 },
+                { id: 'ST', label: 'ST', name: 'Striker (Ujung Tombak)', desc: 'Target utama serangan. Menempatkan diri di ruang tembak untuk mencetak gol sebanyak-banyaknya.', x: 0, z: -10, color: 0xe11d48 }
+            ],
+            '4-4-2': [
+                { id: 'GK', label: 'GK', name: 'Goalkeeper (Penjaga Gawang)', desc: 'Pencegah gol lini terakhir. Mengatur koordinasi bek pertahanan.', x: 0, z: 12.5, color: 0xeab308 },
+                { id: 'LB', label: 'LB', name: 'Left Back (Bek Kiri)', desc: 'Menahan laju penyerang sayap kanan musuh.', x: -7, z: 7.5, color: 0x2563eb },
+                { id: 'LCB', label: 'CB', name: 'Left Center Back (Bek Tengah Kiri)', desc: 'Bek tangguh utama penutup jalur tembak lurus.', x: -2.5, z: 8.5, color: 0x2563eb },
+                { id: 'RCB', label: 'CB', name: 'Right Center Back (Bek Tengah Kanan)', desc: 'Menghalau ancaman udara dan serangan tengah terobosan.', x: 2.5, z: 8.5, color: 0x2563eb },
+                { id: 'RB', label: 'RB', name: 'Right Back (Bek Kanan)', desc: 'Menjaga sisi kanan luar pertahanan.', x: 7, z: 7.5, color: 0x2563eb },
+                { id: 'LM', label: 'LM', name: 'Left Midfielder (Gelandang Kiri)', desc: 'Menjembatani transisi pertahanan dan sayap kiri serang.', x: -7, z: 0.5, color: 0x059669 },
+                { id: 'LCM', label: 'CM', name: 'Left Central Midfielder (Gelandang Tengah Kiri)', desc: 'Mengatur rotasi bola dan mengunci arus tengah permainan.', x: -2.5, z: 1.5, color: 0x059669 },
+                { id: 'RCM', label: 'CM', name: 'Right Central Midfielder (Gelandang Tengah Kanan)', desc: 'Penyokong bola dan transisi menyerang.', x: 2.5, z: 1.5, color: 0x059669 },
+                { id: 'RM', label: 'RM', name: 'Right Midfielder (Gelandang Kanan)', desc: 'Menyuplai bola-bola diagonal menyilang dari rusuk kanan.', x: 7, z: 0.5, color: 0x059669 },
+                { id: 'ST1', label: 'ST', name: 'Striker Utama (Target Man)', desc: 'Penyerang pemantul bola, berpostur fisik kuat untuk menahan serangan bek lawan.', x: -3, z: -8, color: 0xe11d48 },
+                { id: 'ST2', label: 'ST', name: 'Second Striker (Penyerang Bayangan)', desc: 'Mencari ruang kosong di belakang Striker utama untuk melepaskan tembakan.', x: 3, z: -8, color: 0xe11d48 }
+            ],
+            '3-5-2': [
+                { id: 'GK', label: 'GK', name: 'Goalkeeper (Penjaga Gawang)', desc: 'Mengandalkan refleks cepat di bawah mistar gawang.', x: 0, z: 12.5, color: 0xeab308 },
+                { id: 'LCB', label: 'CB', name: 'Left Center Back (Bek Tengah Kiri)', desc: 'Bek kiri dalam pola 3 sejajar. Mengawal area pertahanan kiri.', x: -4.5, z: 8.5, color: 0x2563eb },
+                { id: 'CB', label: 'CB', name: 'Central Center Back (Libero/Sweeper)', desc: 'Komandan lini belakang, menyapu bola-bola liar yang lewat.', x: 0, z: 9, color: 0x2563eb },
+                { id: 'RCB', label: 'CB', name: 'Right Center Back (Bek Tengah Kanan)', desc: 'Mengamankan wilayah kanan dari ancaman striker musuh.', x: 4.5, z: 8.5, color: 0x2563eb },
+                { id: 'LWB', label: 'LWB', name: 'Left Wing Back (Bek Sayap Kiri)', desc: 'Menjelajahi seluruh garis kiri baik bertahan maupun saat membidani serangan.', x: -7.5, z: 2, color: 0x2563eb },
+                { id: 'LDM', label: 'DM', name: 'Defensive Midfielder (Gelandang Bertahan Kiri)', desc: 'Penyaring gempuran lawan pertama di lini tengah.', x: -3, z: 3.5, color: 0x059669 },
+                { id: 'CAM', label: 'AM', name: 'Attacking Midfielder (Playmaker)', desc: 'Kreator utama serangan, pemberi umpan terobosan akurat ke penyerang.', x: 0, z: -1, color: 0x059669 },
+                { id: 'RDM', label: 'DM', name: 'Defensive Midfielder (Gelandang Bertahan Kanan)', desc: 'Gelandang perebut bola tangguh.', x: 3, z: 3.5, color: 0x059669 },
+                { id: 'RWB', label: 'RWB', name: 'Right Wing Back (Bek Sayap Kanan)', desc: 'Melakukan akselerasi cepat menyisir garis pertahanan kanan.', x: 7.5, z: 2, color: 0x2563eb },
+                { id: 'ST1', label: 'ST', name: 'Striker Kiri', desc: 'Penyerang tajam penembus pertahanan lawan.', x: -3, z: -7.5, color: 0xe11d48 },
+                { id: 'ST2', label: 'ST', name: 'Striker Kanan', desc: 'Bertugas merangsek masuk menyelesaikan bola muntah.', x: 3, z: -7.5, color: 0xe11d48 }
+            ],
+            '4-2-3-1': [
+                { id: 'GK', label: 'GK', name: 'Goalkeeper (Penjaga Gawang)', desc: 'Penjaga gawang kokoh penata serangan dari bawah.', x: 0, z: 12.5, color: 0xeab308 },
+                { id: 'LB', label: 'LB', name: 'Left Back (Bek Kiri)', desc: 'Menjaga pertahanan tepi kiri dan opsi sirkulasi bola lebar.', x: -7, z: 7.5, color: 0x2563eb },
+                { id: 'LCB', label: 'CB', name: 'Left Center Back (Bek Tengah Kiri)', desc: 'Menahan ancaman poros tengah depan.', x: -2.5, z: 8.5, color: 0x2563eb },
+                { id: 'RCB', label: 'CB', name: 'Right Center Back (Bek Tengah Kanan)', desc: 'Mengantisipasi serangan vertikal lawan.', x: 2.5, z: 8.5, color: 0x2563eb },
+                { id: 'RB', label: 'RB', name: 'Right Back (Bek Kanan)', desc: 'Melapis pertahanan kanan luar.', x: 7, z: 7.5, color: 0x2563eb },
+                { id: 'LDM', label: 'DM', name: 'Left Defensive Midfielder (Double Pivot)', desc: 'Pilar penyeimbang bertahan, penyalur bola awal ke depan.', x: -3, z: 4, color: 0x059669 },
+                { id: 'RDM', label: 'DM', name: 'Right Defensive Midfielder (Double Pivot)', desc: 'Membantu mematikan kreativitas nomor 10 lawan.', x: 3, z: 4, color: 0x059669 },
+                { id: 'LM', label: 'LM', name: 'Left Attacking Midfielder', desc: 'Menusuk diagonal dari kiri untuk melepaskan sepakan kaki kanan.', x: -7, z: -3, color: 0x059669 },
+                { id: 'AM', label: 'AM', name: 'Central Attacking Midfielder (Kreator)', desc: 'Fokus merancang peluang kunci di pertahanan lawan.', x: 0, z: -4, color: 0x059669 },
+                { id: 'RM', label: 'RM', name: 'Right Attacking Midfielder', desc: 'Menyerang area kanan luar dengan penetrasi cepat.', x: 7, z: -3, color: 0x059669 },
+                { id: 'ST', label: 'ST', name: 'Striker Tunggal', desc: 'Mengandalkan insting tajam di dalam kotak penalti sebagai pemecah kebuntuan.', x: 0, z: -9, color: 0xe11d48 }
+            ]
+        };
+
+        // Deklarasi Variabel Global Three.js
+        let scene, camera, renderer, controls;
+        let playersGroup = [];
+        let raycaster, mouse;
+        let activeFormation = '4-3-3';
+
+        // --- STREAMING_CHUNK:Adding whistle sound effects... ---
+        // --- SINTESIS SUARA PELUIT WASIT (PEA WHISTLE SOUND EFFECT) ---
+        function playWhistleSound() {
+            try {
+                // Aktifkan Audio Context jika terblokir otomatis oleh browser
+                if (Tone.context.state !== 'running') {
+                    Tone.context.resume();
+                }
+
+                // Sintesis dengan Tone.js (Sesuai panduan core capabilities)
+                const now = Tone.now();
+                
+                // Menggunakan osilator triangle pitch tinggi untuk mereplikasi peluit logam
+                const osc = new Tone.Oscillator(1950, "triangle").toDestination();
+                
+                // LFO (Low Frequency Oscillator) untuk vibrato/warble khas peluit
+                const lfo = new Tone.LFO(24, -120, 120).start();
+                lfo.connect(osc.detune);
+                
+                const ampEnv = new Tone.AmplitudeEnvelope({
+                    attack: 0.015,
+                    decay: 0.08,
+                    sustain: 1.0,
+                    release: 0.08
+                }).toDestination();
+                
+                osc.connect(ampEnv);
+                osc.start(now);
+                
+                // Pola Peluit Wasit Ganda: TIUT - TIUUUUT!
+                // Tiupan pertama (Pendek & Tajam)
+                ampEnv.triggerAttack(now);
+                ampEnv.triggerRelease(now + 0.12);
+                
+                // Tiupan kedua (Panjang & Lantang)
+                ampEnv.triggerAttack(now + 0.22);
+                ampEnv.triggerRelease(now + 0.65);
+                
+                // Garbage collection agar memori tetap bersih
+                setTimeout(() => {
+                    osc.stop();
+                    lfo.stop();
+                    osc.dispose();
+                    lfo.dispose();
+                    ampEnv.dispose();
+                }, 1000);
+
+            } catch (err) {
+                console.warn("Fallback to native audio API due to browser policy:", err);
+                playFallbackWhistle();
+            }
+        }
+
+        // Fallback native Web Audio API jika Tone.js belum diinisialisasi
+        function playFallbackWhistle() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const now = ctx.currentTime;
+            
+            const osc = ctx.createOscillator();
+            const lfo = ctx.createOscillator();
+            const lfoGain = ctx.createGain();
+            const amp = ctx.createGain();
+            
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1950, now);
+            
+            lfo.type = 'sine';
+            lfo.frequency.setValueAtTime(24, now);
+            lfoGain.gain.setValueAtTime(120, now);
+            
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc.frequency);
+            osc.connect(amp);
+            amp.connect(ctx.destination);
+            
+            // Pattern
+            amp.gain.setValueAtTime(0, now);
+            amp.gain.linearRampToValueAtTime(0.5, now + 0.015);
+            amp.gain.setValueAtTime(0.5, now + 0.12);
+            amp.gain.linearRampToValueAtTime(0, now + 0.14);
+            
+            amp.gain.setValueAtTime(0, now + 0.22);
+            amp.gain.linearRampToValueAtTime(0.5, now + 0.235);
+            amp.gain.setValueAtTime(0.5, now + 0.65);
+            amp.gain.linearRampToValueAtTime(0, now + 0.70);
+            
+            osc.start(now);
+            lfo.start(now);
+            osc.stop(now + 0.8);
+            lfo.stop(now + 0.8);
+        }
+
+        // --- LOGIKA HUBUNGAN & EVENT HANDLERS ---
+        // Mengatur tab aktif
+        function openTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-btn');
+            
+            contents.forEach(content => content.classList.add('hidden'));
+            buttons.forEach(btn => {
+                btn.classList.remove('border-yellow-400', 'text-white', 'bg-indigo-950');
+                btn.classList.add('text-white/80');
+            });
+            
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('border-yellow-400', 'text-white', 'bg-indigo-950');
+                activeBtn.classList.remove('text-white/80');
+            }
+        }
+
+        // --- STREAMING_CHUNK:Initializing 3D Three.js environment... ---
+        // --- INISIALISASI SCENE 3D ---
+        function init3DField() {
+            const container = document.getElementById('canvas3d-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight || 450;
+
+            // 1. Create Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0f172a); // Slate-900
+
+            // 2. Create Camera
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+            camera.position.set(0, 18, 22);
+
+            // 3. Create Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            // 4. Create OrbitControls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxPolarAngle = Math.PI / 2.1;
+            controls.minDistance = 10;
+            controls.maxDistance = 45;
+
+            // 5. Pencahayaan (Lights)
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(10, 25, 10);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            // 6. Membuat Lapangan Hijau (Pitch Plane)
+            const pitchWidth = 20;
+            const pitchLength = 30;
+
+            const pitchGeo = new THREE.PlaneGeometry(pitchWidth, pitchLength);
+            const pitchMat = new THREE.MeshStandardMaterial({ 
+                color: 0x15803d,
+                roughness: 0.8,
+                metalness: 0.1,
+                side: THREE.DoubleSide
+            });
+            const pitch = new THREE.Mesh(pitchGeo, pitchMat);
+            pitch.rotation.x = -Math.PI / 2;
+            pitch.receiveShadow = true;
+            scene.add(pitch);
+
+            // 7. Garis Kapur Lapangan (White markings)
+            const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 2 });
+            
+            // Garis Luar
+            const outerGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(-pitchWidth/2, 0.01, -pitchLength/2),
+                new THREE.Vector3(pitchWidth/2, 0.01, -pitchLength/2),
+                new THREE.Vector3(pitchWidth/2, 0.01, pitchLength/2),
+                new THREE.Vector3(-pitchWidth/2, 0.01, pitchLength/2),
+                new THREE.Vector3(-pitchWidth/2, 0.01, -pitchLength/2)
+            ]);
+            const outerLine = new THREE.Line(outerGeo, lineMat);
+            scene.add(outerLine);
+
+            // Garis Tengah
+            const centerLineGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(-pitchWidth/2, 0.01, 0),
+                new THREE.Vector3(pitchWidth/2, 0.01, 0)
+            ]);
+            const centerLine = new THREE.Line(centerLineGeo, lineMat);
+            scene.add(centerLine);
+
+            // Lingkaran Tengah
+            const circleGeo = new THREE.RingGeometry(3, 3.05, 32);
+            const circleMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+            const centerCircle = new THREE.Mesh(circleGeo, circleMat);
+            centerCircle.rotation.x = -Math.PI / 2;
+            centerCircle.position.y = 0.01;
+            scene.add(centerCircle);
+
+            // Kotak Penalti Atas
+            const penaltyTopGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(-6, 0.01, -pitchLength/2),
+                new THREE.Vector3(-6, 0.01, -pitchLength/2 + 4.5),
+                new THREE.Vector3(6, 0.01, -pitchLength/2 + 4.5),
+                new THREE.Vector3(6, 0.01, -pitchLength/2)
+            ]);
+            const penaltyTop = new THREE.Line(penaltyTopGeo, lineMat);
+            scene.add(penaltyTop);
+
+            // Kotak Penalti Bawah
+            const penaltyBottomGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(-6, 0.01, pitchLength/2),
+                new THREE.Vector3(-6, 0.01, pitchLength/2 - 4.5),
+                new THREE.Vector3(6, 0.01, pitchLength/2 - 4.5),
+                new THREE.Vector3(6, 0.01, pitchLength/2)
+            ]);
+            const penaltyBottom = new THREE.Line(penaltyBottomGeo, lineMat);
+            scene.add(penaltyBottom);
+
+            // Tiang Gawang Atas (Simple 3D Goal Box)
+            const goalBoxMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true });
+            const goalTopGeo = new THREE.BoxGeometry(4, 1.5, 1.5);
+            const goalTop = new THREE.Mesh(goalTopGeo, goalBoxMat);
+            goalTop.position.set(0, 0.75, -pitchLength/2 - 0.75);
+            scene.add(goalTop);
+
+            // Tiang Gawang Bawah
+            const goalBottomGeo = new THREE.BoxGeometry(4, 1.5, 1.5);
+            const goalBottom = new THREE.Mesh(goalBottomGeo, goalBoxMat);
+            goalBottom.position.set(0, 0.75, pitchLength/2 + 0.75);
+            scene.add(goalBottom);
+
+            // 8. Membuat Raycaster untuk Interaksi Klik Pemain
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+            container.addEventListener('click', onDocumentMouseDown);
+
+            // 9. Render Pemain Formasi Pertama
+            setupPlayers3D(activeFormation);
+
+            // 10. Start Animation Loop
+            animate();
+        }
+
+        // --- MEMBUAT TEXTURE UNTUK LABEL PLAYER ---
+        function createTextSprite(text) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 64;
+            canvas.height = 32;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.roundRect ? ctx.roundRect(0, 0, 64, 32, 6) : ctx.rect(0,0,64,32);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 32, 16);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            const material = new THREE.SpriteMaterial({ map: texture });
+            const sprite = new THREE.Sprite(material);
+            sprite.scale.set(1.5, 0.75, 1);
+            return sprite;
+        }
+
+        // --- MEMBUAT FIGUR PEMAIN 3D ---
+        function setupPlayers3D(formationName) {
+            playersGroup.forEach(playerObj => {
+                scene.remove(playerObj.mesh);
+                scene.remove(playerObj.sprite);
+            });
+            playersGroup = [];
+
+            const playerData = formations[formationName];
+            
+            playerData.forEach(p => {
+                const playerContainer = new THREE.Group();
+
+                const bodyGeo = new THREE.CylinderGeometry(0.35, 0.45, 1.2, 16);
+                const bodyMat = new THREE.MeshStandardMaterial({ 
+                    color: p.color, 
+                    roughness: 0.5,
+                    metalness: 0.1 
+                });
+                const body = new THREE.Mesh(bodyGeo, bodyMat);
+                body.position.y = 0.6;
+                body.castShadow = true;
+                playerContainer.add(body);
+
+                const headGeo = new THREE.SphereGeometry(0.3, 16, 16);
+                const headMat = new THREE.MeshStandardMaterial({ color: 0xfbcfe8 });
+                const head = new THREE.Mesh(headGeo, headMat);
+                head.position.y = 1.35;
+                head.castShadow = true;
+                playerContainer.add(head);
+
+                const baseGeo = new THREE.RingGeometry(0.5, 0.6, 16);
+                const baseMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+                const baseRing = new THREE.Mesh(baseGeo, baseMat);
+                baseRing.rotation.x = -Math.PI / 2;
+                baseRing.position.y = 0.02;
+                playerContainer.add(baseRing);
+
+                playerContainer.position.set(p.x, 0, p.z);
+                scene.add(playerContainer);
+
+                const labelSprite = createTextSprite(p.label);
+                labelSprite.position.set(p.x, 2.0, p.z);
+                scene.add(labelSprite);
+
+                playersGroup.push({
+                    id: p.id,
+                    name: p.name,
+                    desc: p.desc,
+                    mesh: playerContainer,
+                    sprite: labelSprite,
+                    targetX: p.x,
+                    targetZ: p.z
+                });
+            });
+        }
+
+        // --- ANIMASI LOOP THREE.JS (SMOOTH TRANSITIONS) ---
+        function animate() {
+            requestAnimationFrame(animate);
+
+            playersGroup.forEach(player => {
+                player.mesh.position.x += (player.targetX - player.mesh.position.x) * 0.08;
+                player.mesh.position.z += (player.targetZ - player.mesh.position.z) * 0.08;
+
+                player.sprite.position.x = player.mesh.position.x;
+                player.sprite.position.z = player.mesh.position.z;
+            });
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // --- STREAMING_CHUNK:Configuring user interaction events... ---
+        // --- DETEKSI KLIK PEMAIN 3D ---
+        function onDocumentMouseDown(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+
+            const clickableMeshes = [];
+            playersGroup.forEach(p => {
+                p.mesh.traverse(child => {
+                    if (child.isMesh) {
+                        clickableMeshes.push(child);
+                    }
+                });
+            });
+
+            const intersects = raycaster.intersectObjects(clickableMeshes);
+
+            if (intersects.length > 0) {
+                let clickedGroup = intersects[0].object.parent;
+                const clickedPlayer = playersGroup.find(p => p.mesh === clickedGroup);
+                
+                if (clickedPlayer) {
+                    document.getElementById('info-title').innerHTML = `
+                        <span class="flex items-center gap-1 text-yellow-300 animate-pulse">
+                            ⚽ ${clickedPlayer.name}
+                        </span>
+                    `;
+                    document.getElementById('info-desc').innerText = clickedPlayer.desc;
+
+                    clickedPlayer.mesh.position.y = 1.0;
+                    setTimeout(() => {
+                        clickedPlayer.mesh.position.y = 0;
+                    }, 150);
+                }
+            }
+        }
+
+        // --- RUBAH FORMASI & AKTIFKAN SUARA PELUIT ---
+        function changeFormation(formationName) {
+            // Mainkan efek suara peluit wasit sepak bola
+            playWhistleSound();
+
+            activeFormation = formationName;
+            
+            // Perbarui label formasi
+            const label = document.getElementById('current-form-lbl');
+            label.innerText = `Formasi: ${formationName}`;
+
+            // Perbarui gaya aktif pada overlay menu 3D
+            document.querySelectorAll('.btn3d').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'font-bold');
+                btn.classList.add('bg-slate-800', 'font-semibold');
+            });
+            const activeBtn3d = document.getElementById(`btn3d-${formationName}`);
+            if (activeBtn3d) {
+                activeBtn3d.classList.add('bg-indigo-600', 'font-bold');
+                activeBtn3d.classList.remove('bg-slate-800', 'font-semibold');
+            }
+
+            // Perbarui target koordinat pemain 3D
+            const nextData = formations[formationName];
+            
+            nextData.forEach((nextPos, index) => {
+                if (playersGroup[index]) {
+                    playersGroup[index].targetX = nextPos.x;
+                    playersGroup[index].targetZ = nextPos.z;
+                    playersGroup[index].id = nextPos.id;
+                    playersGroup[index].name = nextPos.name;
+                    playersGroup[index].desc = nextPos.desc;
+                    
+                    scene.remove(playersGroup[index].sprite);
+                    const newSprite = createTextSprite(nextPos.label);
+                    newSprite.position.set(playersGroup[index].mesh.position.x, 2.0, playersGroup[index].mesh.position.z);
+                    scene.add(newSprite);
+                    playersGroup[index].sprite = newSprite;
+                    
+                    playersGroup[index].mesh.children[0].material.color.setHex(nextPos.color);
+                }
+            });
+        }
+
+        // --- EMBED 3D ASSEMBLR STUDIO ---
+        function embedAssemblr() {
+            let url = document.getElementById('assemblr-url').value.trim();
+            if (url) {
+                if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                    url = 'https://' + url;
+                }
+                const frame = document.getElementById('assemblr-frame');
+                frame.src = url;
+                document.getElementById('assemblr-iframe-wrap').classList.remove('hidden');
+            } else {
+                alert("Silakan masukkan tautan Assemblr yang valid terlebih dahulu!");
+            }
+        }
+
+        function closeAssemblr() {
+            document.getElementById('assemblr-iframe-wrap').classList.add('hidden');
+            document.getElementById('assemblr-frame').src = '';
+        }
+
+        // --- MEMERIKSA HASIL KUIS MANDIRI ---
+        function cekJawaban() {
+            const cards = document.querySelectorAll('.quiz-card');
+            let scoreCount = 0;
+
+            cards.forEach((card, index) => {
+                const qName = 'q' + (index + 1);
+                const selectedOpt = card.querySelector(`input[name="${qName}"]:checked`);
+                const feedbackDiv = card.querySelector('.feedback');
+                const correctAnswer = card.getAttribute('data-answer');
+                
+                feedbackDiv.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+                feedbackDiv.style.display = "block";
+
+                if (selectedOpt) {
+                    if (selectedOpt.value === correctAnswer) {
+                        feedbackDiv.className = "feedback mt-3 p-3 rounded text-sm font-bold bg-green-100 text-green-800 block";
+                        feedbackDiv.innerText = "Benar!";
+                        scoreCount++;
+                    } else {
+                        feedbackDiv.className = "feedback mt-3 p-3 rounded text-sm font-bold bg-red-100 text-red-800 block";
+                        feedbackDiv.innerText = `Salah! Pilihan Anda: ${selectedOpt.value}. Jawaban yang benar: ${correctAnswer}.`;
+                    }
+                } else {
+                    feedbackDiv.className = "feedback mt-3 p-3 rounded text-sm font-bold bg-red-100 text-red-800 block";
+                    feedbackDiv.innerText = `Anda belum memilih jawaban. Jawaban yang benar: ${correctAnswer}`;
+                }
+            });
+
+            const totalScore = (scoreCount / cards.length) * 100;
+            const modal = document.getElementById('resultModal');
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const resultFeedback = document.getElementById('resultFeedback');
+
+            scoreDisplay.innerText = `Skor: ${totalScore}%`;
+            if (totalScore === 100) {
+                resultFeedback.innerText = "Luar biasa! Anda memahami seluruh materi formasi dan posisi pemain sepak bola dengan sempurna! 🎉";
+            } else if (totalScore >= 60) {
+                resultFeedback.innerText = "Kerja bagus! Anda sudah memahami sebagian besar materi. Pelajari lagi sisa materi untuk mendapatkan nilai sempurna! 👍";
+            } else {
+                resultFeedback.innerText = "Ayo belajar lagi! Silakan baca materi ulasan di sebelah kiri dan amati pergerakan papan taktik interaktif kembali. 📚";
+            }
+
+            modal.classList.remove('hidden');
+            modal.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Inisialisasi awal saat halaman selesai dimuat
+        window.onload = function() {
+            openTab('tujuan');
+            init3DField();
+            lucide.createIcons();
+        };
+
+        // Mengatasi perubahan ukuran layar / responsive canvas
+        window.addEventListener('resize', () => {
+            if (renderer && camera) {
+                const container = document.getElementById('canvas3d-container');
+                const width = container.clientWidth;
+                const height = container.clientHeight || 450;
+                renderer.setSize(width, height);
+                camera.aspect = width / height;
+                camera.updateProjectionMatrix();
+            }
+        });
+    </script>
+</body>
+</html>
